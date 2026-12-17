@@ -1,0 +1,33 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+  schedule: [{ cron: "0 5 * * 1" }]
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  # Deploys a fixture contract to testnet with a throwaway Friendbot-funded key, then checks and extends it.
+  # Runs on a schedule and on demand so pull requests do not depend on testnet availability.
+  testnet:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: rustup target add wasm32v1-none
+      - run: cargo build --release --locked --target wasm32v1-none --manifest-path test/fixtures/ttl-fixture/Cargo.toml
+      - run: npm ci
+      - run: npm run test:integration
