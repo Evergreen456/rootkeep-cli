@@ -1,0 +1,11 @@
+# Example configuration. Environment variables are referenced as ${NAME}.
+network: testnet
+rpcUrl: ${STELLAR_RPC_URL}
+contracts:
+  - id: CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC # replace with your contract id
+    warnDays: 30
+    targetDays: 180
+    keys:
+      - persistent: { symbol: "Config" }
+      - persistent: { vec: [{ symbol: "Balance" }, { address: "GAAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWN7" }] }
+      - temporary: { symbol: "Nonce" }
